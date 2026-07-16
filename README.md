@@ -4,9 +4,9 @@ Vintage radio-styled internet radio for the **Spotpear ESP32-S3 1.28" AI V4** ro
 
 ## Features
 
-- 50+ preset stations (NRK, P4/Bauer Norway, RTÉ, Irish stations)
+- 60+ preset stations (NRK, P4/Bauer Norway, RTÉ Ireland, BBC)
 - Web UI with vintage radio cabinet aesthetic
-- 7-band spectrum analyzer (radial) on LCD + web canvas
+- 6-band spectrum analyzer (radial) on LCD + web canvas
 - Bass / Mid / Treble tone control (-12 to +12 dB) persisted to NVS
 - Volume 0–30 with +6 dB digital boost at max
 - Station list editor in web UI (add/remove/reorder)
@@ -23,7 +23,33 @@ Vintage radio-styled internet radio for the **Spotpear ESP32-S3 1.28" AI V4** ro
 | MAX98357A LRCK | GPIO 16 |
 | GC9A01 LCD | TFT_eSPI custom setup |
 
-**Speaker**: 4 Ω, 3 W+
+### Speaker
+
+The board is typically sold with a small 4 Ω speaker designed for speech/voice reproduction only.
+For a full music listening experience, replace it with a **proper 4 Ω music speaker** (3–5 W recommended).
+A larger magnet and paper/fibre cone make a dramatic difference in bass response and overall clarity.
+
+## Default Stations
+
+### Norway — NRK
+NRK mP3, NRK P3, NRK P1, NRK Jazz, NRK Klassisk, NRK Alltid Nyheter
+
+### Norway — P4-gruppen / Bauer Media
+P4 Lyden av Norge, P5 Hits, P6 Rock, P7 Klem, P9 Retro, P10 Country, P11 Bandit, NRJ Norge,
+Radio Norge, Radio Rock, Radio Topp 40, Radio Vinyl, Kiss Norge, Kisstory
+
+### Ireland — RTÉ
+RTÉ Radio 1, RTÉ 2fm, RTÉ Lyric FM, RTÉ RnaG
+
+### Ireland — Commercial
+Today FM, Newstalk, Spin 1038, FM104, 98FM, iRadio, Beat 102-103, Cork's 96FM, Red FM,
+Live 95, WLR FM, Radio Nova, LMFM, East Coast FM, South East Radio, Midlands 103,
+Shannonside FM, Highland Radio, Ocean FM, Galway Bay FM, Classic Hits, Sunshine 106.8,
+Radio Kerry, Clare FM, KCLR, Dublin's Q102
+
+### United Kingdom — BBC
+BBC Radio 1, BBC Radio 2, BBC Radio 3, BBC Radio 4, BBC Radio 4 Extra,
+BBC Radio 5 Live, BBC Radio 6 Music, BBC Radio 1Xtra, BBC World Service
 
 ## Build & Flash
 
@@ -31,7 +57,13 @@ Using `arduino-cli`:
 
 ```bash
 arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,UploadSpeed=921600,CDCOnBoot=cdc" .
-arduino-cli upload --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,UploadSpeed=921600,CDCOnBoot=cdc" --port /dev/ttyACM0 --input-dir /tmp/arduino/sketches/XXXXXXXX --port /dev/ttyACM0 .
+arduino-cli upload --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,UploadSpeed=921600,CDCOnBoot=cdc" --port /dev/ttyACM0 --input-dir /tmp/arduino/sketches/XXXXXXXX .
+```
+
+### One-command build script
+
+```bash
+./build.sh
 ```
 
 ### Required Libraries
