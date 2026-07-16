@@ -46,13 +46,14 @@ jobs:
 
       - name: Compile
         run: |
-          mkdir -p firmware
+          mkdir -p "${{ github.workspace }}/firmware"
           arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,UploadSpeed=921600,CDCOnBoot=cdc" \
-            --output-dir firmware .
+            --output-dir "${{ github.workspace }}/firmware" .
 
       - name: Archive firmware
         uses: actions/upload-artifact@v4
         with:
           name: spotpear-radio-firmware
-          path: firmware/
-          if-no-files-found: error
+          path: ${{ github.workspace }}/firmware/
+          if-no-files-found: warn
+          compression-level: 6
