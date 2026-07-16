@@ -1,0 +1,58 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=/usr/local/bin sh
+
+      - name: Install ESP32 board package
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+
+      - name: Install libraries
+        run: |
+          git clone --depth=1 https://github.com/Bodmer/TFT_eSPI.git $HOME/Arduino/libraries/TFT_eSPI
+          git clone --depth=1 https://github.com/schreibfaul1/ESP32-audioI2S.git $HOME/Arduino/libraries/ESP32-audioI2S
+          git clone --depth=1 https://github.com/bblanchon/ArduinoJson.git $HOME/Arduino/libraries/ArduinoJson
+
+      - name: Apply patches
+        run: |
+          sed -i 's/constexpr float MAX_DB = 0.0f;/constexpr float MAX_DB = 6.0f;/' \
+            $HOME/Arduino/libraries/ESP32-audioI2S/src/Audio.cpp
+          sed -i 's/bool usePSRAM = true)/bool usePSRAM = false)/g' \
+            $HOME/Arduino/libraries/ESP32-audioI2S/src/psram_unique_ptr.hpp
+
+      - name: Install TFT setup
+        run: |
+          cp tft_setup/Setup303_Spotpear_GC9A01.h \
+            $HOME/Arduino/libraries/TFT_eSPI/User_Setups/
+          sed -i 's|^#include <User_Setup.h>|// #include <User_Setup.h>|' \
+            $HOME/Arduino/libraries/TFT_eSPI/User_Setup_Select.h 2>/dev/null || true
+          echo '#include "User_Setups/Setup303_Spotpear_GC9A01.h"' \
+            >> $HOME/Arduino/libraries/TFT_eSPI/User_Setup_Select.h
+
+      - name: Compile
+        run: |
+          mkdir -p firmware
+          arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,UploadSpeed=921600,CDCOnBoot=cdc" \
+            --output-dir firmware .
+
+      - name: Archive firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotpear-radio-firmware
+          path: firmware/
+          if-no-files-found: error
