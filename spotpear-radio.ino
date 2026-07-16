@@ -16,7 +16,7 @@ TFT_eSPI tft = TFT_eSPI();
 
 #define AP_SSID    "spotpear-radio"
 #define AP_PASS    "12345678"
-#define MAX_STATIONS 50
+#define MAX_STATIONS 70
 #define MAX_VOL 30
 
 Audio audio;
@@ -31,68 +31,83 @@ struct station_t {
 station_t stations[MAX_STATIONS];
 int stationCount = 0;
 
-static const station_t defaultStations[] = {
-  { "NRK mP3",                "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/mp3_mp3_l" },
-  { "NRK P3",                 "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p3_mp3_l" },
-  { "NRK P1",                 "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p1_mp3_l" },
-  { "NRK Jazz",               "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/jazz_mp3_l" },
-  { "NRK Klassisk",           "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/klassisk_mp3_l" },
-  { "NRK Alltid Nyheter",     "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/nyheter_mp3_l" },
-  { "P4 Lyden av Norge",      "https://p4.p4groupaudio.com/P04_MM" },
-  { "P5 Hits",                "https://p4.p4groupaudio.com/P05_MM" },
-  { "P6 Rock",                "https://p4.p4groupaudio.com/P06_MM" },
-  { "P7 Klem",                "https://p4.p4groupaudio.com/P07_MM" },
-  { "P9 Retro",               "https://p4.p4groupaudio.com/P09_MM" },
-  { "P10 Country",            "https://p4.p4groupaudio.com/P10_MM" },
-  { "P11 Bandit",             "https://p4.p4groupaudio.com/P11_MM" },
-  { "NRJ Norge",              "https://p4.p4groupaudio.com/NRJ_MM" },
-  { "Radio Norge",            "http://tx-bauerno.sharp-stream.com/http_live.php?i=radionorge_no_mp3" },
-  { "Radio Rock",             "http://tx-bauerno.sharp-stream.com/http_live.php?i=radiorock_no_mp3" },
-  { "Radio Topp 40",          "http://tx-bauerno.sharp-stream.com/http_live.php?i=top40_no_mp3" },
-  { "Radio Vinyl",            "http://tx-bauerno.sharp-stream.com/http_live.php?i=vinyl_no_mp3" },
-  { "Kiss Norge",             "http://tx-bauerno.sharp-stream.com/http_live.php?i=kiss_no_mp3" },
-  { "Kisstory",               "http://tx-bauerno.sharp-stream.com/http_live.php?i=kisstory_no_mp3" },
-  { "RTÉ Radio 1",            "https://icecast.rte.ie/radio1" },
-  { "RTÉ 2fm",                "https://icecast.rte.ie/2fm" },
-  { "RTÉ Lyric FM",           "https://icecast.rte.ie/lyric" },
-  { "RTÉ RnaG",               "https://icecast.rte.ie/rnag" },
-  { "Today FM",               "https://live-bauerie.sharp-stream.com/TDAAC" },
-  { "Newstalk",               "https://live-bauerie.sharp-stream.com/NTAAC" },
-  { "Spin 1038",              "https://live-bauerie.sharp-stream.com/SP" },
-  { "FM104",                  "https://wg.cdn.tibus.net/fm104MP3128" },
-  { "98FM",                   "https://edge.audioxi.com/98" },
-  { "iRadio",                 "https://live-bauerie.sharp-stream.com/IRADNW" },
-  { "Beat 102-103",           "https://live-bauerie.sharp-stream.com/BEAT" },
-  { "Cork's 96FM",            "http://wg.cdn.tibus.net/96fmmp3128" },
-  { "Red FM",                 "https://live-bauerie.sharp-stream.com/REDAAC" },
-  { "Live 95",                "https://wg.cdn.tibus.net/Live95fmaac128" },
-  { "WLR FM",                 "http://wg.cdn.tibus.net/wlrmp3128" },
-  { "Radio Nova",             "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIONOVA.mp3" },
-  { "LMFM",                   "http://wg.cdn.tibus.net/LMFMmp3128" },
-  { "East Coast FM",          "https://playerservices.streamtheworld.com/api/livestream-redirect/EAST_COAST_FM.mp3" },
-  { "South East Radio",       "https://playerservices.streamtheworld.com/api/livestream-redirect/SOUTH_EAST_RADIOAAC.aac" },
-  { "Midlands 103",           "https://playerservices.streamtheworld.com/api/livestream-redirect/MIDLANDS_103.mp3" },
-  { "Shannonside FM",         "https://playerservices.streamtheworld.com/api/livestream-redirect/SHANNONSIDE.mp3" },
-  { "Highland Radio",         "https://playerservices.streamtheworld.com/api/livestream-redirect/HIGHLAND_RADIO.mp3" },
-  { "Ocean FM",               "https://edge4.audioxi.com/OCEANSAAC" },
-  { "Galway Bay FM",          "https://wg.cdn.tibus.net/galwaybay.mp3" },
-  { "Classic Hits",           "http://sirius.shoutca.st:8166/stream" },
-  { "Sunshine 106.8",         "https://playerservices.streamtheworld.com/api/livestream-redirect/SUNSHINE_106_8.mp3" },
-  { "Radio Kerry",            "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KERRY.mp3" },
-  { "Clare FM",               "https://playerservices.streamtheworld.com/api/livestream-redirect/CLARE_FM.mp3" },
-  { "KCLR",                   "http://216.119.152.213:8007/stream.mp3" },
-  { "Dublin's Q102",          "https://wg.cdn.tibus.net/q102MP3128" },
-  { "BBC Radio 1",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_one&bitrate=96000" },
-  { "BBC Radio 2",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_two&bitrate=96000" },
-  { "BBC Radio 3",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_three&bitrate=96000" },
-  { "BBC Radio 4",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_fourfm&bitrate=96000" },
-  { "BBC Radio 4 Extra",      "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_four_extra&bitrate=96000" },
-  { "BBC Radio 5 Live",       "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_five_live&bitrate=96000" },
-  { "BBC Radio 6 Music",      "http://lstn.lv/bbcradio.m3u8?station=bbc_6music&bitrate=96000" },
-  { "BBC Radio 1Xtra",        "http://lstn.lv/bbcradio.m3u8?station=bbc_1xtra&bitrate=96000" },
-  { "BBC World Service",      "http://lstn.lv/bbcradio.m3u8?station=bbc_world_service&bitrate=96000" },
+static const char* const defaultNames[] = {
+  "NRK mP3",
+  "NRK P3",
+  "NRK P1",
+  "NRK Jazz",
+  "NRK Klassisk",
+  "NRK Alltid Nyheter",
+  "Radio Norge",
+  "Radio Rock",
+  "Radio Topp 40",
+  "Radio Vinyl",
+  "Kiss Norge",
+  "Kisstory",
+  "RTÉ Radio 1",
+  "RTÉ 2fm",
+  "RTÉ Lyric FM",
+  "RTÉ RnaG",
+  "FM104",
+  "98FM",
+  "Radio Nova",
+  "East Coast FM",
+  "South East Radio",
+  "Midlands 103",
+  "Highland Radio",
+  "Sunshine 106.8",
+  "Radio Kerry",
+  "Clare FM",
+  "Dublin's Q102",
+  "BBC Radio 1",
+  "BBC Radio 2",
+  "BBC Radio 3",
+  "BBC Radio 4",
+  "BBC Radio 4 Extra",
+  "BBC Radio 5 Live",
+  "BBC Radio 6 Music",
+  "BBC Radio 1Xtra",
+  "BBC World Service",
 };
-#define NUM_DEFAULT_STATIONS (sizeof(defaultStations) / sizeof(defaultStations[0]))
+static const char* const defaultUrls[] = {
+  "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/mp3_mp3_l",
+  "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p3_mp3_l",
+  "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p1_mp3_l",
+  "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/jazz_mp3_l",
+  "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/klassisk_mp3_l",
+  "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/nyheter_mp3_l",
+  "http://tx-bauerno.sharp-stream.com/http_live.php?i=radionorge_no_mp3",
+  "http://tx-bauerno.sharp-stream.com/http_live.php?i=radiorock_no_mp3",
+  "http://tx-bauerno.sharp-stream.com/http_live.php?i=top40_no_mp3",
+  "http://tx-bauerno.sharp-stream.com/http_live.php?i=vinyl_no_mp3",
+  "http://tx-bauerno.sharp-stream.com/http_live.php?i=kiss_no_mp3",
+  "http://tx-bauerno.sharp-stream.com/http_live.php?i=kisstory_no_mp3",
+  "https://icecast.rte.ie/radio1",
+  "https://icecast.rte.ie/2fm",
+  "https://icecast.rte.ie/lyric",
+  "https://icecast.rte.ie/rnag",
+  "https://wg.cdn.tibus.net/fm104MP3128",
+  "https://edge.audioxi.com/98",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIONOVA.mp3",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/EAST_COAST_FM.mp3",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/SOUTH_EAST_RADIOAAC.aac",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/MIDLANDS_103.mp3",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/HIGHLAND_RADIO.mp3",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/SUNSHINE_106_8.mp3",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KERRY.mp3",
+  "https://playerservices.streamtheworld.com/api/livestream-redirect/CLARE_FM.mp3",
+  "https://wg.cdn.tibus.net/q102MP3128",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_radio_one.m3u8",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_radio_two.m3u8",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_radio_three.m3u8",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_radio_fourfm.m3u8",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_radio_four_extra.m3u8",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_radio_five_live.m3u8",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_6music.m3u8",
+  "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/ak/bbc_1xtra.m3u8",
+  "http://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+};
+#define NUM_DEFAULT_STATIONS (sizeof(defaultNames) / sizeof(defaultNames[0]))
 
 int currentStation = 0;
 int currentVolume = 15;
@@ -136,50 +151,36 @@ void saveEQ() {
   prefs.end();
 }
 
-#define STATIONS_VER 2
 
 void loadStations() {
   prefs.begin("radio", false);
-  int ver = prefs.getInt("stationsVer", -1);
-  String data = prefs.getString("stations", "");
+  bool hasSaved = prefs.getBool("stReady", false);
   prefs.end();
-  if (ver != STATIONS_VER) {
-    prefs.begin("radio", false);
-    prefs.putInt("stationsVer", STATIONS_VER);
-    prefs.end();
-    data = "";
-  }
-  if (data.length() == 0) {
+  if (!hasSaved) {
     for (int i = 0; i < NUM_DEFAULT_STATIONS && i < MAX_STATIONS; i++) {
-      stations[i] = defaultStations[i];
+      stations[i].name = defaultNames[i];
+      stations[i].url = defaultUrls[i];
     }
     stationCount = NUM_DEFAULT_STATIONS;
-    saveStations();
     return;
   }
-  stationCount = 0;
-  int pos = 0;
-  while (pos < data.length() && stationCount < MAX_STATIONS) {
-    int nl1 = data.indexOf('\n', pos);
-    if (nl1 < 0) break;
-    String name = data.substring(pos, nl1);
-    int nl2 = data.indexOf('\n', nl1 + 1);
-    if (nl2 < 0) {
-      String url = data.substring(nl1 + 1);
-      if (url.length() > 0) { stations[stationCount].name = name; stations[stationCount].url = url; stationCount++; }
-      break;
-    }
-    String url = data.substring(nl1 + 1, nl2);
-    stations[stationCount].name = name; stations[stationCount].url = url; stationCount++;
-    pos = nl2 + 1;
+  prefs.begin("radio", false);
+  stationCount = min((int)prefs.getInt("stCnt", 0), MAX_STATIONS);
+  for (int i = 0; i < stationCount; i++) {
+    stations[i].name = prefs.getString(("sN" + String(i)).c_str(), "");
+    stations[i].url = prefs.getString(("sU" + String(i)).c_str(), "");
   }
+  prefs.end();
 }
 
 void saveStations() {
-  String data;
-  for (int i = 0; i < stationCount; i++) data += stations[i].name + "\n" + stations[i].url + "\n";
   prefs.begin("radio", false);
-  prefs.putString("stations", data);
+  prefs.putBool("stReady", true);
+  prefs.putInt("stCnt", stationCount);
+  for (int i = 0; i < stationCount; i++) {
+    prefs.putString(("sN" + String(i)).c_str(), stations[i].name);
+    prefs.putString(("sU" + String(i)).c_str(), stations[i].url);
+  }
   prefs.end();
 }
 
