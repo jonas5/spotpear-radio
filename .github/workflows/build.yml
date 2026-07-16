@@ -30,8 +30,10 @@ jobs:
 
       - name: Apply patches
         run: |
-          sed -i 's/constexpr float MAX_DB = 0.0f;/constexpr float MAX_DB = 6.0f;/' \
-            $HOME/Arduino/libraries/ESP32-audioI2S/src/Audio.cpp
+          for p in patches/*.patch; do
+            echo "Applying $p ..."
+            patch -d $HOME/Arduino/libraries/ESP32-audioI2S -p1 < "$p"
+          done
           sed -i 's/bool usePSRAM = true)/bool usePSRAM = false)/g' \
             $HOME/Arduino/libraries/ESP32-audioI2S/src/psram_unique_ptr.hpp
 
@@ -39,10 +41,9 @@ jobs:
         run: |
           cp tft_setup/Setup303_Spotpear_GC9A01.h \
             $HOME/Arduino/libraries/TFT_eSPI/User_Setups/
-          sed -i 's|^#include <User_Setup.h>|// #include <User_Setup.h>|' \
-            $HOME/Arduino/libraries/TFT_eSPI/User_Setup_Select.h 2>/dev/null || true
-          echo '#include "User_Setups/Setup303_Spotpear_GC9A01.h"' \
-            >> $HOME/Arduino/libraries/TFT_eSPI/User_Setup_Select.h
+          # replace default User_Setup.h with our custom one
+          cp $HOME/Arduino/libraries/TFT_eSPI/User_Setups/Setup303_Spotpear_GC9A01.h \
+            $HOME/Arduino/libraries/TFT_eSPI/User_Setup.h
 
       - name: Compile
         run: |

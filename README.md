@@ -62,6 +62,23 @@ This allows the volume slider to push up to +6 dB (at the cost of potential clip
 
 If you experience audio buffer corruption or crashes, in `ESP32-audioI2S/src/psram_unique_ptr.hpp`, change the `usePSRAM` default parameter from `true` to `false` in the `alloc` and `calloc` methods to avoid allocating audio buffers on PSRAM when it isn't stable.
 
+### 3. Spectrum getters (`Audio.h`)
+
+The `FFT_BANDS` spectrum data is available internally but missing public getters. The patch in `patches/0003-add-spectrum-getters.patch` adds:
+
+```cpp
+const uint8_t* getSpectrum() const;
+uint8_t getSpectrumBand(uint8_t band) const;
+```
+
+Manual application:
+
+```bash
+for p in patches/*.patch; do
+  patch -d $HOME/Arduino/libraries/ESP32-audioI2S -p1 < "$p"
+done
+```
+
 ## WiFi
 
 On first boot the device starts in **AP mode**:

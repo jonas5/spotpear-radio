@@ -39,15 +39,10 @@ install_lib "ArduinoJson"      "$JSON_DIR"  "https://github.com/bblanchon/Arduin
 # ---------- apply library patches ----------
 echo "==> Applying library patches ..."
 
-# Patch 1: MAX_DB 0 → +6 dB
-if grep -q "constexpr float MAX_DB = 0.0f;" "$AUDIO_DIR/src/Audio.cpp" 2>/dev/null; then
-  sed -i 's/constexpr float MAX_DB = 0.0f;   \/\/ full level/constexpr float MAX_DB = 6.0f;   \/\/ full level (+6 dB boost)/' "$AUDIO_DIR/src/Audio.cpp"
-  echo "  [patched] MAX_DB 0 → +6 dB in Audio.cpp"
-else
-  echo "  [skip]    MAX_DB already patched or not found"
-fi
-
-# Patch 2: usePSRAM defaults to false
+for p in "$SCRIPT_DIR"/patches/*.patch; do
+  echo "  [patch] $(basename "$p")"
+  patch -d "$AUDIO_DIR" -p1 < "$p"
+done
 sed -i 's/bool usePSRAM = true)/bool usePSRAM = false)/g' "$AUDIO_DIR/src/psram_unique_ptr.hpp"
 echo "  [patched] usePSRAM defaults → false in psram_unique_ptr.hpp"
 
@@ -60,14 +55,9 @@ else
   echo "==> TFT setup already present"
 fi
 
-# Select this setup in User_Setup_Select.h by commenting out the default
-TFT_SELECT="$TFT_DIR/User_Setup_Select.h"
-if [ -f "$TFT_SELECT" ] && ! grep -q "Setup303_Spotpear_GC9A01" "$TFT_SELECT" 2>/dev/null; then
-  echo "==> Updating User_Setup_Select.h ..."
-  sed -i 's|^#include <User_Setup.h>|// #include <User_Setup.h> (disabled by spotpear-radio build script)|' "$TFT_SELECT" 2>/dev/null || true
-  sed -i 's|^#include "User_Setup.h"|// #include "User_Setup.h" (disabled by spotpear-radio build script)|' "$TFT_SELECT" 2>/dev/null || true
-  echo "#include \"User_Setups/Setup303_Spotpear_GC9A01.h\"" >> "$TFT_SELECT"
-fi
+# Replace default User_Setup.h with our Spotpear GC9A01 config
+cp "$TFT_USER_SETUP" "$TFT_DIR/User_Setup.h"
+echo "  [setup]   User_Setup.h replaced with GC9A01 config"
 
 # ---------- compile ----------
 echo ""

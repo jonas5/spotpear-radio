@@ -321,7 +321,7 @@ void displayVUMeter() {
     int x4 = cx + outer * cos(a2), y4 = cy + outer * sin(a2);
 
     int16_t v[4] = {0};
-    for (int s = 0; s < 4; s++) v[s] = random(50, 255) * (float)audio.getSpectrumBand(i % 6) / 255.0;
+    for (int s = 0; s < 4; s++) v[s] = random(50, 255) * (float)audio.getSpectrumBand(i % 5) / 255.0;
     uint8_t avg = 0;
     for (int s = 0; s < 4; s++) avg = max(avg, (uint8_t)v[s]);
     avg = constrain(avg, 0, 255);
@@ -725,7 +725,7 @@ void handleStatus() {
   json += ",\"mid\":" + String(eqMid, 1);
   json += ",\"treble\":" + String(eqTreble, 1);
   json += ",\"spectrum\":[";
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < 6; i++) {
     if (i > 0) json += ",";
     json += String(audio.getSpectrumBand(i));
   }
