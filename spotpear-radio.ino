@@ -82,6 +82,15 @@ static const station_t defaultStations[] = {
   { "Clare FM",               "https://playerservices.streamtheworld.com/api/livestream-redirect/CLARE_FM.mp3" },
   { "KCLR",                   "http://216.119.152.213:8007/stream.mp3" },
   { "Dublin's Q102",          "https://wg.cdn.tibus.net/q102MP3128" },
+  { "BBC Radio 1",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_one&bitrate=96000" },
+  { "BBC Radio 2",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_two&bitrate=96000" },
+  { "BBC Radio 3",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_three&bitrate=96000" },
+  { "BBC Radio 4",            "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_fourfm&bitrate=96000" },
+  { "BBC Radio 4 Extra",      "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_four_extra&bitrate=96000" },
+  { "BBC Radio 5 Live",       "http://lstn.lv/bbcradio.m3u8?station=bbc_radio_five_live&bitrate=96000" },
+  { "BBC Radio 6 Music",      "http://lstn.lv/bbcradio.m3u8?station=bbc_6music&bitrate=96000" },
+  { "BBC Radio 1Xtra",        "http://lstn.lv/bbcradio.m3u8?station=bbc_1xtra&bitrate=96000" },
+  { "BBC World Service",      "http://lstn.lv/bbcradio.m3u8?station=bbc_world_service&bitrate=96000" },
 };
 #define NUM_DEFAULT_STATIONS (sizeof(defaultStations) / sizeof(defaultStations[0]))
 
