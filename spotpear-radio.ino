@@ -136,7 +136,7 @@ void saveEQ() {
   prefs.end();
 }
 
-#define STATIONS_VER 1
+#define STATIONS_VER 2
 
 void loadStations() {
   prefs.begin("radio", false);
