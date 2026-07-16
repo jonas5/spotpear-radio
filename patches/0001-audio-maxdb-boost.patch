@@ -1,0 +1,18 @@
+From: user
+Date: 2026-07-16
+Subject: [PATCH] Increase MAX_DB from 0 to +6 for louder output
+
+Allows the volume slider to output up to +6 dB digital gain at the
+maximum setting. Some clipping may occur on loud peaks.
+
+--- a/src/Audio.cpp
++++ b/src/Audio.cpp
+@@ -6406,7 +6406,7 @@ void Audio::calculateVolumeLimits() {
+ 
+     constexpr float BALANCE_DB = -16.0f;
+     constexpr float MIN_DB = -60.0f; // quiet
+-    constexpr float MAX_DB = 0.0f;   // full level
++    constexpr float MAX_DB = 6.0f;   // full level (+6 dB boost)
+ 
+     auto volumeToLinear = [&](float volume, uint8_t steps) {
+         if (volume <= 0.0f) {

@@ -1,0 +1,23 @@
+From: user
+Date: 2026-07-16
+Subject: [PATCH] Add public getSpectrum() and getSpectrumBand() to Audio.h
+
+These getters expose the FFT spectrum data for use in UI (LCD, web).
+
+--- a/src/Audio.h
++++ b/src/Audio.h
+@@ -284,6 +284,14 @@ class Audio {
+     int              getCodec() { return m_codec; }
+     const char*      getCodecname() { return codecname[m_codec]; }
+     const char*      getVersion();
++
++    const uint8_t* getSpectrum() const {
++        return m_fft_items.spectrum;
++    }
++    uint8_t getSpectrumBand(uint8_t band) const {
++        if (band >= FFT_BANDS) return 0;
++        return m_fft_items.spectrum[band];
++    }
+     // —————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+ 
+   private:

@@ -1,0 +1,59 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=/usr/local/bin sh
+
+      - name: Install ESP32 board package
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+
+      - name: Install libraries
+        run: |
+          git clone --depth=1 https://github.com/Bodmer/TFT_eSPI.git $HOME/Arduino/libraries/TFT_eSPI
+          git clone --depth=1 https://github.com/schreibfaul1/ESP32-audioI2S.git $HOME/Arduino/libraries/ESP32-audioI2S
+          git clone --depth=1 https://github.com/bblanchon/ArduinoJson.git $HOME/Arduino/libraries/ArduinoJson
+
+      - name: Apply patches
+        run: |
+          patch -d $HOME/Arduino/libraries/ESP32-audioI2S -p1 < patches/0001-audio-maxdb-boost.patch
+          patch -d $HOME/Arduino/libraries/ESP32-audioI2S -p1 < patches/0003-add-spectrum-getters.patch
+          # PSRAM default → false (handled via sed since line numbers vary by version)
+          sed -i 's/bool usePSRAM = true)/bool usePSRAM = false)/g' \
+            $HOME/Arduino/libraries/ESP32-audioI2S/src/psram_unique_ptr.hpp
+
+      - name: Install TFT setup
+        run: |
+          cp tft_setup/Setup303_Spotpear_GC9A01.h \
+            $HOME/Arduino/libraries/TFT_eSPI/User_Setups/
+          # replace default User_Setup.h with our custom one
+          cp $HOME/Arduino/libraries/TFT_eSPI/User_Setups/Setup303_Spotpear_GC9A01.h \
+            $HOME/Arduino/libraries/TFT_eSPI/User_Setup.h
+
+      - name: Compile
+        run: |
+          mkdir -p "${{ github.workspace }}/firmware"
+          arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,UploadSpeed=921600,CDCOnBoot=cdc" \
+            --output-dir "${{ github.workspace }}/firmware" .
+
+      - name: Archive firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotpear-radio-firmware
+          path: ${{ github.workspace }}/firmware/
+          if-no-files-found: warn
+          compression-level: 6

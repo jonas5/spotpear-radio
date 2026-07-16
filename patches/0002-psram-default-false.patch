@@ -1,0 +1,54 @@
+From: user
+Date: 2026-07-16
+Subject: [PATCH] Default usePSRAM to false in alloc/calloc
+
+Avoids audio buffer corruption on boards where PSRAM is present but
+unstable for real-time audio streaming.
+
+--- a/src/psram_unique_ptr.hpp
++++ b/src/psram_unique_ptr.hpp
+@@ -223,7 +223,7 @@ class audio_psram_unique_ptr {
+         return _buffer != nullptr;
+     }
+ 
+-    bool calloc(std::size_t num_elements, const char* alloc_name = nullptr, bool usePSRAM = true) {
++    bool calloc(std::size_t num_elements, const char* alloc_name = nullptr, bool usePSRAM = false) {
+         static_assert(!std::is_same<T, void>::value, "Cannot allocate void pointers.");
+         if (_buffer != nullptr) {
+             free();
+@@ -2890,7 +2890,7 @@ class audio_psram_unique_ptr_2d {
+         }
+     }
+
+-    void alloc(size_t r, size_t c, const char* alloc_name = nullptr, bool usePSRAM = true) {
++    void alloc(size_t r, size_t c, const char* alloc_name = nullptr, bool usePSRAM = false) {
+         if (_buffer != nullptr) {
+             free();
+         }
+@@ -2907,7 +2907,7 @@ class audio_psram_unique_ptr_2d {
+         }
+     }
+
+-    void calloc(size_t r, size_t c, const char* alloc_name = nullptr, bool usePSRAM = true) {
++    void calloc(size_t r, size_t c, const char* alloc_name = nullptr, bool usePSRAM = false) {
+         free();
+         if (!r || !c) {
+             _r = _c = 0;
+@@ -3073,7 +3073,7 @@ class audio_psram_unique_ptr_3d {
+         }
+     }
+
+-    void alloc(size_t d1, size_t d2, size_t d3, const char* alloc_name = nullptr, bool usePSRAM = true) {
++    void alloc(size_t d1, size_t d2, size_t d3, const char* alloc_name = nullptr, bool usePSRAM = false) {
+         if (_buffer != nullptr) {
+             free();
+         }
+@@ -3096,7 +3096,7 @@ class audio_psram_unique_ptr_3d {
+         }
+     }
+
+-    void calloc(size_t d1, size_t d2, size_t d3, const char* alloc_name = nullptr, bool usePSRAM = true) {
++    void calloc(size_t d1, size_t d2, size_t d3, const char* alloc_name = nullptr, bool usePSRAM = false) {
+         free();
+         if (!d1 || !d2 || !d3) {
+             _d1 = _d2 = _d3 = 0;
