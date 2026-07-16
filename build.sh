@@ -39,10 +39,11 @@ install_lib "ArduinoJson"      "$JSON_DIR"  "https://github.com/bblanchon/Arduin
 # ---------- apply library patches ----------
 echo "==> Applying library patches ..."
 
-for p in "$SCRIPT_DIR"/patches/*.patch; do
-  echo "  [patch] $(basename "$p")"
-  patch -d "$AUDIO_DIR" -p1 < "$p"
-done
+echo "  [patch] 0001-audio-maxdb-boost.patch"
+patch -d "$AUDIO_DIR" -p1 < "$SCRIPT_DIR/patches/0001-audio-maxdb-boost.patch"
+echo "  [patch] 0003-add-spectrum-getters.patch"
+patch -d "$AUDIO_DIR" -p1 < "$SCRIPT_DIR/patches/0003-add-spectrum-getters.patch"
+# PSRAM default → false (handled via sed since line numbers vary by version)
 sed -i 's/bool usePSRAM = true)/bool usePSRAM = false)/g' "$AUDIO_DIR/src/psram_unique_ptr.hpp"
 echo "  [patched] usePSRAM defaults → false in psram_unique_ptr.hpp"
 
